@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Dashboard</title>
+<style>
+body { font-family: Arial; margin: 30px; }
+.container { max-width: 800px; margin: auto; }
+.card { border: 1px solid #ccc; padding: 15px; margin-top: 15px; border-radius: 10px; }
+button { padding: 8px 12px; margin-top: 5px; }
+input { padding: 6px; margin: 5px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>📊 Smart Data Dashboard</h2>
+
+<div class="card">
+<h3>Upload Dataset</h3>
+<input type="file" id="fileInput">
+<button onclick="upload()">Upload</button>
+</div>
+
+<div class="card">
+<h3>Generate Chart</h3>
+<input id="x" placeholder="X column">
+<input id="y" placeholder="Y column">
+<button onclick="chart()">Generate</button>
+<pre id="chart"></pre>
+</div>
+
+<div class="card">
+<h3>AI Insights</h3>
+<button onclick="insights()">Generate Insights</button>
+<p id="insights"></p>
+</div>
+
+</div>
+
+<script>
+async function upload(){
+ let file=document.getElementById("fileInput").files[0];
+ let form=new FormData();
+ form.append("file",file);
+ await fetch("http://127.0.0.1:8000/upload/",{method:"POST",body:form});
+ alert("Uploaded!");
+}
+
+async function chart(){
+ let x=document.getElementById("x").value;
+ let y=document.getElementById("y").value;
+ let res=await fetch(`http://127.0.0.1:8000/chart/?x=${x}&y=${y}`);
+ let data=await res.json();
+ document.getElementById("chart").innerText = JSON.stringify(data).slice(0,500);
+}
+
+async function insights(){
+ let res=await fetch("http://127.0.0.1:8000/insights/");
+ let data=await res.json();
+ document.getElementById("insights").innerText=data.insights;
+}
+</script>
+
+</body>
+</html>
